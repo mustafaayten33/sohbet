@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0b141a">
+<title>Sohbet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= GİRİŞ / KAYIT ======================= -->
+<div class="kapak" id="kapak">
+  <div class="kutu">
+    <div class="marka"><div class="marka-logo">💬</div><h1>Sohbet</h1><p>Her cihazda, aynı anda, gerçek zamanlı</p></div>
+
+    <!-- Giriş -->
+    <form class="form" id="formGiris">
+      <h2>Giriş yap</h2>
+      <label>Kullanıcı adı veya e-posta<input id="gAd" autocomplete="username" required></label>
+      <label>Parola<input id="gParola" type="password" autocomplete="current-password" required></label>
+      <div class="form-hata" id="gHata" hidden></div>
+      <button class="birincil" type="submit">Giriş yap</button>
+      <p class="alt">Hesabın yok mu? <a href="#" id="kayitGec">Kayıt ol</a></p>
+    </form>
+
+    <!-- Kayıt -->
+    <form class="form" id="formKayit" hidden>
+      <h2>Kayıt ol</h2>
+      <label>Kullanıcı adı<input id="kAd" autocomplete="nickname" required></label>
+      <label>Telefon<input id="kTelefon" type="tel" inputmode="tel" placeholder="05xx xxx xx xx" required></label>
+      <label>E-posta<input id="kEposta" type="email" autocomplete="email" required></label>
+      <label>Parola<input id="kParola" type="password" autocomplete="new-password" placeholder="En az 6 karakter" required></label>
+      <div class="form-hata" id="kHata" hidden></div>
+      <button class="birincil" type="submit">Kayıt ol</button>
+      <p class="alt">Zaten hesabın var mı? <a href="#" id="girisGec">Giriş yap</a></p>
+    </form>
+
+    <!-- Doğrulama -->
+    <form class="form" id="formDogrula" hidden>
+      <h2>E-postanı doğrula</h2>
+      <p class="aciklama" id="dAciklama">E-posta adresine gönderilen 6 haneli kodu gir.</p>
+      <label>Doğrulama kodu<input id="dKod" inputmode="numeric" maxlength="6" placeholder="______" required></label>
+      <div class="form-hata" id="dHata" hidden></div>
+      <button class="birincil" type="submit">Doğrula ve gir</button>
+      <p class="alt"><a href="#" id="kodYenile">Kodu tekrar gönder</a> · <a href="#" id="dGeri">Geri</a></p>
+    </form>
+  </div>
+  <div class="kapak-dip">Tek sunucu • ~1000 eşzamanlı kullanıcı • Windows · Mac · Android · iPhone</div>
+</div>
+
+<!-- ======================= UYGULAMA ======================= -->
+<div class="uygulama" id="uygulama" hidden>
+  <!-- Kenar çubuğu -->
+  <aside class="yan" id="yan">
+    <header class="yan-ust">
+      <div class="ben"><div class="avatar" id="benAvatar"></div><div><b id="benAd">—</b><span id="baglantiDurum" class="durum">bağlanıyor…</span></div></div>
+      <div class="yan-dugmeler">
+        <button class="ikon" id="yeniOda" title="Yeni oda">＋</button>
+        <button class="ikon" id="cikis" title="Çıkış">⎋</button>
+      </div>
+    </header>
+    <div class="ara"><input id="ara" placeholder="Ara…"></div>
+    <div class="yan-liste" id="yanListe">
+      <div class="grup-baslik">Odalar</div>
+      <div id="odalar"></div>
+      <div class="grup-baslik">Çevrimiçi (<span id="cevrimiciSayi">0</span>)</div>
+      <div id="kisiler"></div>
+    </div>
+    <a class="yonetim-link" id="yonetimLink" href="yonetim.html" target="_blank" hidden>⚙ Yönetim paneli</a>
+  </aside>
+
+  <!-- Sohbet -->
+  <main class="sohbet" id="sohbet">
+    <header class="sohbet-ust">
+      <button class="ikon geri-dugme" id="geriDugme">‹</button>
+      <div class="avatar" id="odaAvatar"></div>
+      <div class="sohbet-baslik"><b id="odaAd">Genel</b><span id="odaAlt" class="durum"></span></div>
+    </header>
+    <div class="mesajlar" id="mesajlar"></div>
+    <div class="yaziyor-cubuk" id="yaziyorCubuk" hidden></div>
+    <form class="girdi" id="girdi">
+      <input id="metin" placeholder="Bir mesaj yazın" autocomplete="off" maxlength="2000">
+      <button class="gonder" type="submit" title="Gönder">➤</button>
+    </form>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

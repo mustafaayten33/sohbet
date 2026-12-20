@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sohbet — Yönetim Paneli</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Yönetici girişi -->
+<div class="kapak" id="yGiris">
+  <div class="kutu">
+    <div class="marka"><div class="marka-logo">⚙️</div><h1>Yönetim Paneli</h1><p>Yalnızca yönetici hesabı</p></div>
+    <form class="form" id="formYGiris">
+      <label>Yönetici e-postası / kullanıcı adı<input id="yAd" autocomplete="username" required></label>
+      <label>Parola<input id="yParola" type="password" autocomplete="current-password" required></label>
+      <div class="form-hata" id="yHata" hidden></div>
+      <button class="birincil" type="submit">Giriş yap</button>
+      <p class="alt"><a href="index.html">← Sohbete dön</a></p>
+    </form>
+  </div>
+</div>
+
+<!-- Panel -->
+<div class="yon" id="yPanel" hidden>
+  <header class="yon-ust">
+    <h1>⚙ Sohbet Yönetim Paneli</h1>
+    <div class="yon-ust-sag">
+      <span id="yoneticiBilgi" class="durum"></span>
+      <button class="ikon" id="yenile" title="Yenile">⟳</button>
+      <button class="ikon" id="yCikis" title="Çıkış">⎋</button>
+    </div>
+  </header>
+
+  <div class="yon-govde">
+    <section class="kart duyuru-kart">
+      <h2>📢 Duyuru gönder</h2>
+      <div class="duyuru-satir">
+        <input id="duyuruMetin" placeholder="Tüm çevrimiçi kullanıcılara duyuru…">
+        <button class="birincil" id="duyuruGonder">Gönder</button>
+      </div>
+    </section>
+
+    <div class="kart-izgara">
+      <section class="kart">
+        <h2>Kullanıcılar (<span id="kullaniciSayi">0</span>)</h2>
+        <div class="tablo-sar"><table class="tablo" id="kullaniciTablo"><thead>
+          <tr><th>Kullanıcı</th><th>E-posta</th><th>Telefon</th><th>Durum</th><th>İşlem</th></tr>
+        </thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="kart">
+        <h2>Odalar (<span id="odaSayi">0</span>)</h2>
+        <div id="odaListe" class="liste"></div>
+      </section>
+    </div>
+
+    <section class="kart">
+      <h2>Son mesajlar</h2>
+      <div id="mesajListe" class="liste mesaj-liste"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="yonetim.js"></script>
+</body>
+</html>
