@@ -25,6 +25,7 @@
       <div class="form-hata" id="gHata" hidden></div>
       <button class="birincil" type="submit">Giriş yap</button>
       <p class="alt">Hesabın yok mu? <a href="#" id="kayitGec">Kayıt ol</a></p>
+      <p class="alt"><a href="#" id="sifreUnuttum">Parolamı unuttum</a></p>
     </form>
 
     <!-- Kayıt -->
@@ -48,6 +49,27 @@
       <button class="birincil" type="submit">Doğrula ve gir</button>
       <p class="alt"><a href="#" id="kodYenile">Kodu tekrar gönder</a> · <a href="#" id="dGeri">Geri</a></p>
     </form>
+
+    <!-- Parolamı unuttum: kod iste -->
+    <form class="form" id="formSifirlaIste" hidden>
+      <h2>Parolamı unuttum</h2>
+      <p class="aciklama">Hesabının e-postasına bir sıfırlama kodu göndereceğiz.</p>
+      <label>Kullanıcı adı veya e-posta<input id="sAd" autocomplete="username" required></label>
+      <div class="form-hata" id="sHata" hidden></div>
+      <button class="birincil" type="submit">Sıfırlama kodu gönder</button>
+      <p class="alt"><a href="#" id="sGeri">← Girişe dön</a></p>
+    </form>
+
+    <!-- Parolamı unuttum: kod + yeni parola -->
+    <form class="form" id="formSifirlaOnay" hidden>
+      <h2>Yeni parola belirle</h2>
+      <p class="aciklama" id="sAciklama">E-postana gelen 6 haneli kodu ve yeni parolanı gir.</p>
+      <label>Sıfırlama kodu<input id="sKod" inputmode="numeric" maxlength="6" placeholder="______" required></label>
+      <label>Yeni parola<input id="sYeni" type="password" autocomplete="new-password" placeholder="En az 6 karakter" required></label>
+      <div class="form-hata" id="sOHata" hidden></div>
+      <button class="birincil" type="submit">Parolayı sıfırla</button>
+      <p class="alt"><a href="#" id="sKodYenile">Kodu tekrar gönder</a> · <a href="#" id="sGeri2">← Giriş</a></p>
+    </form>
   </div>
   <div class="kapak-dip">Tek sunucu • ~1000 eşzamanlı kullanıcı • Windows · Mac · Android · iPhone</div>
 </div>
@@ -60,6 +82,8 @@
       <div class="ben"><div class="avatar" id="benAvatar"></div><div><b id="benAd">—</b><span id="baglantiDurum" class="durum">bağlanıyor…</span></div></div>
       <div class="yan-dugmeler">
         <button class="ikon" id="yeniOda" title="Yeni oda">＋</button>
+        <button class="ikon" id="korumaDugme" title="Ekran görüntüsü koruması">🛡️</button>
+        <button class="ikon" id="parolaDegistir" title="Parola değiştir">🔑</button>
         <button class="ikon" id="cikis" title="Çıkış">⎋</button>
       </div>
     </header>
@@ -82,11 +106,30 @@
     </header>
     <div class="mesajlar" id="mesajlar"></div>
     <div class="yaziyor-cubuk" id="yaziyorCubuk" hidden></div>
+    <div class="emoji-panel" id="emojiPanel" hidden></div>
     <form class="girdi" id="girdi">
+      <button class="ikon emoji-dugme" id="emojiDugme" type="button" title="Emoji">😊</button>
       <input id="metin" placeholder="Bir mesaj yazın" autocomplete="off" maxlength="2000">
       <button class="gonder" type="submit" title="Gönder">➤</button>
     </form>
   </main>
+</div>
+
+<!-- Parola değiştirme penceresi -->
+<div class="modal-ort" id="parolaModal" hidden>
+  <div class="modal">
+    <h3>Parola değiştir</h3>
+    <form id="formParola">
+      <label>Mevcut parola<input id="pEski" type="password" autocomplete="current-password" required></label>
+      <label>Yeni parola<input id="pYeni" type="password" autocomplete="new-password" placeholder="En az 6 karakter" required></label>
+      <label>Yeni parola (tekrar)<input id="pYeni2" type="password" autocomplete="new-password" required></label>
+      <div class="form-hata" id="pHata" hidden></div>
+      <div class="modal-dugmeler">
+        <button type="button" class="ikincil" id="pIptal">İptal</button>
+        <button type="submit" class="birincil">Kaydet</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <div class="toast" id="toast" hidden></div>

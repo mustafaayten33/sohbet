@@ -28,12 +28,37 @@ const S = {
 
 // ---------------------------------------------------------------- kayıt / giriş akışı
 function goster(hangi) {
-  for (const f of ['formGiris', 'formKayit', 'formDogrula']) $('#' + f).hidden = (f !== hangi);
-  for (const h of ['gHata', 'kHata', 'dHata']) $('#' + h).hidden = true;
+  for (const f of ['formGiris', 'formKayit', 'formDogrula', 'formSifirlaIste', 'formSifirlaOnay']) $('#' + f).hidden = (f !== hangi);
+  for (const h of ['gHata', 'kHata', 'dHata', 'sHata', 'sOHata']) $('#' + h).hidden = true;
 }
 $('#kayitGec').onclick = e => { e.preventDefault(); goster('formKayit'); };
 $('#girisGec').onclick = e => { e.preventDefault(); goster('formGiris'); };
 $('#dGeri').onclick = e => { e.preventDefault(); goster('formGiris'); };
+
+// parolamı unuttum
+let sifirlaEposta = null;
+$('#sifreUnuttum').onclick = e => { e.preventDefault(); $('#sAd').value = $('#gAd').value; goster('formSifirlaIste'); };
+$('#sGeri').onclick = e => { e.preventDefault(); goster('formGiris'); };
+$('#sGeri2').onclick = e => { e.preventDefault(); goster('formGiris'); };
+$('#formSifirlaIste').onsubmit = async e => {
+  e.preventDefault();
+  sifirlaEposta = $('#sAd').value;
+  const { ok, d } = await api('/api/sifirla-iste', { ad: sifirlaEposta });
+  if (!ok) { const h = $('#sHata'); h.textContent = d.hata || 'İstek başarısız.'; h.hidden = false; return; }
+  $('#sAciklama').textContent = d.gercekEposta
+    ? 'Hesabın varsa e-postana 6 haneli bir kod gönderdik. Kodu ve yeni parolanı gir.'
+    : 'Geliştirme modu: kod sunucu konsolunda/log\'da görünüyor. Kodu ve yeni parolanı gir.';
+  goster('formSifirlaOnay');
+};
+$('#sKodYenile').onclick = async e => { e.preventDefault(); await api('/api/sifirla-iste', { ad: sifirlaEposta }); toast('Kod tekrar gönderildi.'); };
+$('#formSifirlaOnay').onsubmit = async e => {
+  e.preventDefault();
+  const { ok, d } = await api('/api/sifirla-onayla', { ad: sifirlaEposta, kod: $('#sKod').value, yeniParola: $('#sYeni').value });
+  if (!ok) { const h = $('#sOHata'); h.textContent = d.hata || 'Sıfırlama başarısız.'; h.hidden = false; return; }
+  toast('Parolan güncellendi, şimdi giriş yapabilirsin.');
+  $('#gAd').value = sifirlaEposta; $('#gParola').value = '';
+  goster('formGiris');
+};
 
 let bekleyenEposta = null;   // doğrulama için
 
@@ -248,6 +273,59 @@ $('#yeniOda').onclick = () => {
   const ad = prompt('Yeni oda adı:');
   if (ad && ad.trim()) yolla({ t: 'odaOlustur', ad: ad.trim() });
 };
+
+// ---------------------------------------------------------------- parola değiştirme
+$('#parolaDegistir').onclick = () => { $('#pHata').hidden = true; $('#formParola').reset(); $('#parolaModal').hidden = false; setTimeout(() => $('#pEski').focus(), 50); };
+$('#pIptal').onclick = () => { $('#parolaModal').hidden = true; };
+$('#parolaModal').addEventListener('click', e => { if (e.target.id === 'parolaModal') $('#parolaModal').hidden = true; });
+$('#formParola').onsubmit = async e => {
+  e.preventDefault();
+  const h = $('#pHata'); h.hidden = true;
+  const eski = $('#pEski').value, yeni = $('#pYeni').value, yeni2 = $('#pYeni2').value;
+  if (yeni.length < 6) { h.textContent = 'Yeni parola en az 6 karakter olmalı.'; h.hidden = false; return; }
+  if (yeni !== yeni2) { h.textContent = 'Yeni parolalar eşleşmiyor.'; h.hidden = false; return; }
+  const { ok, d } = await api('/api/parola-degistir', { token: S.token, eskiParola: eski, yeniParola: yeni });
+  if (!ok) { h.textContent = d.hata || 'Parola değiştirilemedi.'; h.hidden = false; return; }
+  $('#parolaModal').hidden = true; toast('Parola güncellendi.');
+};
+
+// ---------------------------------------------------------------- emoji seçici
+const EMOJILER = ('😀 😄 😁 😆 😂 🤣 😊 🙂 😉 😍 🥰 😘 😎 🤩 🥳 😇 🤔 🤨 😐 😏 😮 😯 😢 😭 😤 😠 😡 🥺 😳 😱 🤯 😴 🤗 🤭 🙄 😬 😌 😋 😛 😜 🤪 🤤 👍 👎 👏 🙌 🙏 👌 ✌️ 🤞 💪 👋 🤝 ✋ ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💯 🔥 ✨ ⭐ 🎉 🎊 🎁 🏆 ⚡ 💡 ✅ ❌ ❓ ❗ 💬 👀 🌹 🌸 🌞 🌙 ☕ 🍕 🍔 🎂 🍺 ⚽ 🚗 ✈️ 📱 💻 🎵 🎮').split(' ');
+function emojiEkle(em) {
+  const m = $('#metin'); const s = m.selectionStart == null ? m.value.length : m.selectionStart; const e = m.selectionEnd == null ? m.value.length : m.selectionEnd;
+  m.value = m.value.slice(0, s) + em + m.value.slice(e);
+  const p = s + em.length; m.setSelectionRange(p, p); m.focus();
+}
+(function kurEmoji() {
+  const p = $('#emojiPanel');
+  p.innerHTML = EMOJILER.map(e => '<button type="button" class="emoji">' + e + '</button>').join('');
+  p.addEventListener('click', ev => { const b = ev.target.closest('.emoji'); if (b) emojiEkle(b.textContent); });
+})();
+$('#emojiDugme').onclick = ev => { ev.stopPropagation(); $('#emojiPanel').hidden = !$('#emojiPanel').hidden; };
+document.addEventListener('click', e => { if (!e.target.closest('#emojiPanel') && e.target.id !== 'emojiDugme') $('#emojiPanel').hidden = true; });
+
+// ---------------------------------------------------------------- ekran görüntüsü koruması
+let koruma = localStorage.getItem('sohbet_koruma') !== '0';   // varsayılan: açık
+function korumaUygula() {
+  const b = $('#korumaDugme');
+  b.style.opacity = koruma ? '1' : '0.4';
+  b.title = 'Ekran görüntüsü koruması: ' + (koruma ? 'açık' : 'kapalı');
+  if (!koruma) document.body.classList.remove('gizli');
+}
+$('#korumaDugme').onclick = () => { koruma = !koruma; localStorage.setItem('sohbet_koruma', koruma ? '1' : '0'); korumaUygula(); toast('Ekran görüntüsü koruması ' + (koruma ? 'açıldı 🛡️' : 'kapatıldı')); };
+function gizle(g) { if (koruma) document.body.classList.toggle('gizli', g); }
+window.addEventListener('blur', () => gizle(true));
+window.addEventListener('focus', () => gizle(false));
+document.addEventListener('visibilitychange', () => gizle(document.hidden));
+document.addEventListener('contextmenu', e => { if (koruma && e.target.closest('#sohbet')) e.preventDefault(); });
+document.addEventListener('keyup', e => {
+  if (koruma && e.key === 'PrintScreen') {
+    try { navigator.clipboard.writeText(' '); } catch (x) {}
+    document.body.classList.add('gizli'); setTimeout(() => document.body.classList.remove('gizli'), 1200);
+    toast('🛡️ Ekran görüntüsü koruması etkin.');
+  }
+});
+korumaUygula();
 
 // ---------------------------------------------------------------- başlangıç
 if (S.token) { $('#kapak').hidden = true; $('#uygulama').hidden = false; durum('bağlanıyor…', false); baglan(); }

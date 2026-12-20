@@ -3,5 +3,6 @@ server/veri/veri.json
 server/veri/gonderilen-kodlar.log
 server/veri/eposta-ayar.json
 server/veri/yonetici.json
+server/veri/anahtar.json
 *.log
 .DS_Store

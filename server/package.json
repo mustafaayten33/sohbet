@@ -8,6 +8,7 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "nodemailer": "^10.6.8",
     "ws": "^8.23.4"
   }
 }

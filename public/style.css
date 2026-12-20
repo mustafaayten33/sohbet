@@ -125,3 +125,27 @@ a:hover{text-decoration:underline}
 .liste{display:flex;flex-direction:column;gap:2px}
 .liste-satir{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.04)}
 .mesaj-liste{max-height:420px;overflow-y:auto}
+
+/* -------- Parola değiştirme penceresi -------- */
+.modal-ort{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:var(--yan);border:1px solid var(--cizgi);border-radius:16px;padding:22px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h3{margin:0 0 16px;font-size:18px}
+.modal label{display:block;font-size:13px;color:var(--soluk);margin-bottom:12px}
+.modal input{width:100%;margin-top:5px;background:var(--yan2);border:1px solid var(--cizgi);border-radius:10px;padding:11px 13px;color:var(--yazi);outline:none;font-size:14px;box-sizing:border-box}
+.modal input:focus{border-color:var(--yesil)}
+.modal-dugmeler{display:flex;gap:10px;margin-top:6px}
+.modal-dugmeler button{flex:1}
+.ikincil{background:var(--yan2);color:var(--yazi);border:1px solid var(--cizgi);border-radius:10px;padding:11px;font-size:14px;font-weight:600;cursor:pointer}
+.ikincil:hover{background:#2a3942}
+
+/* -------- Emoji seçici -------- */
+.sohbet{position:relative}
+.emoji-dugme{background:transparent;border:none;font-size:22px;cursor:pointer;padding:0 6px;line-height:1}
+.emoji-panel{position:absolute;bottom:68px;left:12px;right:12px;max-height:210px;overflow-y:auto;background:var(--yan);border:1px solid var(--cizgi);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:2px;z-index:25;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.emoji-panel .emoji{background:transparent;border:none;font-size:23px;cursor:pointer;width:40px;height:40px;border-radius:9px;line-height:1}
+.emoji-panel .emoji:hover{background:var(--yan2)}
+
+/* -------- Ekran görüntüsü koruması: odak gidince bulanıklaştır -------- */
+body.gizli .mesajlar,
+body.gizli .yan-liste{filter:blur(20px)}
+body.gizli .mesajlar::after{content:"🛡️ Koruma etkin";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soluk);font-size:15px;filter:none}

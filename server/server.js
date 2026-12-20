@@ -30,10 +30,36 @@ const cevrimici = new Map();     // ad(küçük) -> ws
 const oturumlar = new Map();     // token -> { ad, rol, bitis }
 let kirli = false;
 
+// ---------------------------------------------------------------- şifreleme (at-rest)
+// Tüm veri dosyası (mesajlar dahil) diskte AES-256-GCM ile şifreli tutulur.
+const ANAHTAR_DOSYA = path.join(VERI, 'anahtar.json');
+const SIFRE_ONEK = 'SOHBET-SIFRELI-v1:';
+function anahtarAl() {
+  try { const a = JSON.parse(fs.readFileSync(ANAHTAR_DOSYA, 'utf8')); if (a && a.anahtar) return Buffer.from(a.anahtar, 'hex'); } catch (e) {}
+  const yeni = crypto.randomBytes(32);
+  try { fs.mkdirSync(VERI, { recursive: true }); fs.writeFileSync(ANAHTAR_DOSYA, JSON.stringify({ anahtar: yeni.toString('hex') }), 'utf8'); } catch (e) {}
+  return yeni;
+}
+const SIFRE_ANAHTAR = anahtarAl();
+function sifrele(duz) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', SIFRE_ANAHTAR, iv);
+  const ct = Buffer.concat([c.update(duz, 'utf8'), c.final()]);
+  return SIFRE_ONEK + Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
+}
+function coz(ham) {
+  if (!ham || !ham.startsWith(SIFRE_ONEK)) return ham; // eski düz metin veri → olduğu gibi
+  const b = Buffer.from(ham.slice(SIFRE_ONEK.length), 'base64');
+  const iv = b.slice(0, 12), tag = b.slice(12, 28), ct = b.slice(28);
+  const d = crypto.createDecipheriv('aes-256-gcm', SIFRE_ANAHTAR, iv);
+  d.setAuthTag(tag);
+  return Buffer.concat([d.update(ct), d.final()]).toString('utf8');
+}
+
 // ---------------------------------------------------------------- kalıcılık
 function yukle() {
   try {
-    const d = JSON.parse(fs.readFileSync(DOSYA, 'utf8'));
+    const d = JSON.parse(coz(fs.readFileSync(DOSYA, 'utf8')));
     veri = { kullanicilar: d.kullanicilar || {}, odalar: d.odalar || {}, mesajlar: d.mesajlar || {} };
   } catch (e) { veri = { kullanicilar: {}, odalar: {}, mesajlar: {} }; }
   for (const ad of VARSAYILAN_ODALAR) {
@@ -45,7 +71,7 @@ function yukle() {
 function kaydet() {
   if (!kirli) return;
   kirli = false;
-  try { fs.mkdirSync(VERI, { recursive: true }); fs.writeFileSync(DOSYA, JSON.stringify(veri), 'utf8'); }
+  try { fs.mkdirSync(VERI, { recursive: true }); fs.writeFileSync(DOSYA, sifrele(JSON.stringify(veri)), 'utf8'); }
   catch (e) { console.error('kaydetme hatası:', e.message); }
 }
 setInterval(kaydet, 4000);
@@ -177,6 +203,40 @@ async function apiIsle(istek, cevap, yol) {
     if (!u.dogrulandi) return jsonCevap(cevap, 403, { hata: 'Önce e-posta adresinizi doğrulayın.', dogrulamaGerekli: true });
     const token = tokenUret(u.ad, u.rol);
     return jsonCevap(cevap, 200, { ok: true, token, ben: { ad: u.ad, rol: u.rol } });
+  }
+
+  if (yol === '/api/parola-degistir') {
+    const o = tokenCoz(g.token);
+    if (!o) return jsonCevap(cevap, 401, { hata: 'Oturum geçersiz, yeniden giriş yapın.' });
+    const u = veri.kullanicilar[kucuk(o.ad)];
+    if (!u) return jsonCevap(cevap, 404, { hata: 'Hesap bulunamadı.' });
+    if (!parolaDogrula(String(g.eskiParola || ''), u.parolaHash)) return jsonCevap(cevap, 403, { hata: 'Mevcut parola hatalı.' });
+    const yeni = String(g.yeniParola || '');
+    if (yeni.length < 6) return jsonCevap(cevap, 400, { hata: 'Yeni parola en az 6 karakter olmalı.' });
+    u.parolaHash = parolaHashle(yeni); kirli = true;
+    return jsonCevap(cevap, 200, { ok: true });
+  }
+
+  if (yol === '/api/sifirla-iste') {
+    const u = kullaniciBul(g.eposta || g.ad);
+    // Hesabı ifşa etmemek için her durumda ok döneriz; yalnızca doğrulanmış hesaba kod gider.
+    if (u && u.dogrulandi) {
+      u.sifirlamaKod = kodUret(); u.sifirlamaBitis = Date.now() + KOD_SURE; kirli = true;
+      await eposta.gonder(u.eposta, 'Sohbet parola sıfırlama kodu',
+        'Parola sıfırlama kodunuz: ' + u.sifirlamaKod + '\nKod 15 dakika geçerlidir.\nBu isteği siz yapmadıysanız e-postayı yok sayın.');
+    }
+    return jsonCevap(cevap, 200, { ok: true, gercekEposta: eposta.gercekMi() });
+  }
+
+  if (yol === '/api/sifirla-onayla') {
+    const u = kullaniciBul(g.eposta || g.ad);
+    const kod = temizle(g.kod, 6), yeni = String(g.yeniParola || '');
+    if (!u || !u.sifirlamaKod) return jsonCevap(cevap, 400, { hata: 'Önce sıfırlama kodu isteyin.' });
+    if (u.sifirlamaKod !== kod) return jsonCevap(cevap, 400, { hata: 'Kod hatalı.' });
+    if (u.sifirlamaBitis < Date.now()) return jsonCevap(cevap, 400, { hata: 'Kodun süresi doldu, yeni kod isteyin.' });
+    if (yeni.length < 6) return jsonCevap(cevap, 400, { hata: 'Yeni parola en az 6 karakter olmalı.' });
+    u.parolaHash = parolaHashle(yeni); u.sifirlamaKod = null; u.sifirlamaBitis = null; kirli = true;
+    return jsonCevap(cevap, 200, { ok: true });
   }
 
   // ---- yönetim paneli API'leri (yönetici token'ı gerekir)
@@ -360,6 +420,7 @@ http_sunucu.listen(PORT, () => {
   console.log('Sohbet sunucusu çalışıyor → http://localhost:' + PORT);
   console.log('Yönetici e-postası:', YONETICI_EPOSTA, '(bu adresle doğrulanan hesap yönetici olur)');
   console.log('E-posta gönderimi:', eposta.gercekMi() ? 'gerçek (SMTP)' : 'geliştirme modu (kod konsola yazılır)');
+  console.log('Veri şifreleme: açık (AES-256-GCM, diskte şifreli saklanır)');
 });
 process.on('SIGINT', () => { kaydet(); process.exit(0); });
 process.on('SIGTERM', () => { kaydet(); process.exit(0); });
