@@ -1,0 +1,14 @@
+# Render.com yayın yapılandırması (ücretsiz plan).
+# Render'da "New +" → "Blueprint" → bu depoyu seç → Apply ile tek tıkla yayınlanır.
+services:
+  - type: web
+    name: biosohbet
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
