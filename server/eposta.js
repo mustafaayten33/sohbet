@@ -13,6 +13,18 @@ const LOG = path.join(__dirname, 'veri', 'gonderilen-kodlar.log');
 
 let smtp = null;
 try { smtp = JSON.parse(fs.readFileSync(path.join(__dirname, 'veri', 'eposta-ayar.json'), 'utf8')); } catch (e) { smtp = null; }
+// Ortam değişkenleri (Render/sunucu) — dosya yoksa bunlar kullanılır. Canlı yayında
+// gizli dosya bulunmadığından SMTP ayarları buradan verilir.
+if (!smtp && process.env.SMTP_HOST) {
+  smtp = {
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT || '587', 10),
+    secure: String(process.env.SMTP_SECURE).toLowerCase() === 'true',
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+    from: process.env.SMTP_FROM || process.env.SMTP_USER
+  };
+}
 
 async function gonder(adres, konu, metin) {
   if (smtp && smtp.host) {
