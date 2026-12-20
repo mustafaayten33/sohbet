@@ -1,4 +1,4 @@
-# Sohbet — Çapraz Platform Gerçek Zamanlı Sohbet
+# BioSohbet — Çapraz Platform Gerçek Zamanlı Sohbet
 
 Tek bir web/PWA arayüzü + Node.js WebSocket sunucusu. **Windows, Mac, Android ve iPhone**'da
 (tarayıcıdan veya "ana ekrana ekle" ile uygulama gibi) aynı anda çalışır. Tek Node süreci

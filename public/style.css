@@ -21,6 +21,7 @@ a:hover{text-decoration:underline}
 .kutu{width:100%;max-width:400px;background:var(--yan);border:1px solid var(--cizgi);border-radius:18px;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .marka{text-align:center;margin-bottom:18px}
 .marka-logo{font-size:44px;line-height:1}
+.marka-logo img{width:84px;height:84px;display:inline-block;border-radius:22px;box-shadow:0 8px 22px rgba(4,120,87,.4)}
 .marka h1{margin:6px 0 2px;font-size:26px}
 .marka p{margin:0;color:var(--soluk);font-size:13px}
 .form h2{margin:0 0 16px;font-size:19px}

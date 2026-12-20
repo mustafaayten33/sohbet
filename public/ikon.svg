@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#00a884"/>
-  <path d="M256 104c-86 0-156 60-156 134 0 42 23 79 58 104l-16 62 70-34c14 3 29 4 44 4 86 0 156-60 156-136S342 104 256 104z" fill="#ffffff"/>
-  <circle cx="196" cy="238" r="18" fill="#00a884"/>
-  <circle cx="256" cy="238" r="18" fill="#00a884"/>
-  <circle cx="316" cy="238" r="18" fill="#00a884"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- konuşma balonu -->
+  <path d="M256 104c-85 0-154 58-154 131 0 41 22 78 57 102l-16 59 68-33c14 3 29 5 45 5 85 0 154-59 154-132S341 104 256 104z" fill="#ffffff"/>
+  <!-- yaprak (bio) -->
+  <path d="M256 168c58 28 76 92 34 150-9 12-20 22-34 30-14-8-25-18-34-30-42-58-24-122 34-150z" fill="#10b981"/>
+  <!-- yaprak orta damarı -->
+  <path d="M256 182 L256 342" stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.95"/>
+  <!-- yan damarlar -->
+  <path d="M256 226c14 6 24 8 36 6M256 262c-14 6-24 8-36 6M256 262c14 6 24 8 36 6M256 298c-14 6-24 8-36 6" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.7"/>
 </svg>

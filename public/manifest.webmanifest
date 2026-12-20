@@ -1,6 +1,6 @@
 {
-  "name": "Sohbet",
-  "short_name": "Sohbet",
+  "name": "BioSohbet",
+  "short_name": "BioSohbet",
   "description": "Gerçek zamanlı, çapraz platform sohbet",
   "start_url": "/",
   "scope": "/",

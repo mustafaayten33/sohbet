@@ -172,7 +172,7 @@ async function apiIsle(istek, cevap, yol) {
       olusturma: Date.now(), rol: kucuk(posta) === kucuk(YONETICI_EPOSTA) ? 'yonetici' : 'kullanici', engelli: false
     };
     kirli = true;
-    await eposta.gonder(posta, 'Sohbet doğrulama kodunuz', 'Doğrulama kodunuz: ' + kod + '\nKod 15 dakika geçerlidir.');
+    await eposta.gonder(posta, 'BioSohbet doğrulama kodunuz', 'Doğrulama kodunuz: ' + kod + '\nKod 15 dakika geçerlidir.');
     return jsonCevap(cevap, 200, { ok: true, dogrulamaGerekli: true, gercekEposta: eposta.gercekMi() });
   }
 
@@ -192,7 +192,7 @@ async function apiIsle(istek, cevap, yol) {
     const u = kullaniciBul(g.eposta || g.ad);
     if (!u || u.dogrulandi) return jsonCevap(cevap, 400, { hata: 'Geçersiz istek.' });
     u.kod = kodUret(); u.kodBitis = Date.now() + KOD_SURE; kirli = true;
-    await eposta.gonder(u.eposta, 'Sohbet doğrulama kodunuz', 'Yeni doğrulama kodunuz: ' + u.kod + '\nKod 15 dakika geçerlidir.');
+    await eposta.gonder(u.eposta, 'BioSohbet doğrulama kodunuz', 'Yeni doğrulama kodunuz: ' + u.kod + '\nKod 15 dakika geçerlidir.');
     return jsonCevap(cevap, 200, { ok: true });
   }
 
@@ -222,7 +222,7 @@ async function apiIsle(istek, cevap, yol) {
     // Hesabı ifşa etmemek için her durumda ok döneriz; yalnızca doğrulanmış hesaba kod gider.
     if (u && u.dogrulandi) {
       u.sifirlamaKod = kodUret(); u.sifirlamaBitis = Date.now() + KOD_SURE; kirli = true;
-      await eposta.gonder(u.eposta, 'Sohbet parola sıfırlama kodu',
+      await eposta.gonder(u.eposta, 'BioSohbet parola sıfırlama kodu',
         'Parola sıfırlama kodunuz: ' + u.sifirlamaKod + '\nKod 15 dakika geçerlidir.\nBu isteği siz yapmadıysanız e-postayı yok sayın.');
     }
     return jsonCevap(cevap, 200, { ok: true, gercekEposta: eposta.gercekMi() });
@@ -417,7 +417,7 @@ function cozumleOda(oda, ben) {
 // ---------------------------------------------------------------- başlat
 yukle();
 http_sunucu.listen(PORT, () => {
-  console.log('Sohbet sunucusu çalışıyor → http://localhost:' + PORT);
+  console.log('BioSohbet sunucusu çalışıyor → http://localhost:' + PORT);
   console.log('Yönetici e-postası:', YONETICI_EPOSTA, '(bu adresle doğrulanan hesap yönetici olur)');
   console.log('E-posta gönderimi:', eposta.gercekMi() ? 'gerçek (SMTP)' : 'geliştirme modu (kod konsola yazılır)');
   console.log('Veri şifreleme: açık (AES-256-GCM, diskte şifreli saklanır)');
